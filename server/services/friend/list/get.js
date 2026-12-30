@@ -3,7 +3,7 @@ import { _req, _db, _val, _user, _out, _group } from "@netuno/server-types"
 import response from "#core/lib/response.js";
 import people from "#core/lib/people.js";
 
-let page = _req.getInt('page', 1);
+let page = _req.getInt("page", 1);
 
 const pageSize = 10;
 
@@ -20,9 +20,9 @@ if (_group.code() !== "member" && _group.code() !== "management" && _group.code(
 
 const profileUid = _req.getString("uid");
 const name = _req.getString("name");
-const cityUid = _req.getUID('cityUid');
-const stateUid = _req.getUID('stateUid');
-const countryUid = _req.getUID('countryUid');
+const cityUid = _req.getUID("cityUid");
+const stateUid = _req.getUID("stateUid");
+const countryUid = _req.getUID("countryUid");
 
 const loggedId = loggedUser.getInt("id");
 let targetId = loggedId;
@@ -59,7 +59,7 @@ let sqlQuery = `
         p.avatar AS "friend_avatar",
         (
             SELECT count(m.id) 
-            FROM messages m
+            FROM message m
             WHERE m.originator_id = p.id 
               AND m.recipient_id = ? 
               AND m.read_at IS NULL
@@ -70,7 +70,7 @@ let sqlQuery = `
                     WHEN m.deleted_at IS NOT NULL OR m.active = false THEN 'Mensagem apagada'
                     ELSE m.message
                 END
-            FROM messages m
+            FROM message m
             WHERE (m.originator_id = p.id AND m.recipient_id = ?)
                OR (m.originator_id = ? AND m.recipient_id = p.id)
             ORDER BY m.sent_at DESC, m.id DESC
@@ -78,7 +78,7 @@ let sqlQuery = `
         ) AS last_message,
         (
             SELECT MAX(m.sent_at)
-            FROM messages m
+            FROM message m
             WHERE (m.originator_id = p.id AND m.recipient_id = ?)
                OR (m.originator_id = ? AND m.recipient_id = p.id)
         ) AS last_message_at,
@@ -104,13 +104,13 @@ let sqlQuery = `
 `;
 
 if (cityUid) {
-  sqlQuery += ` AND city.uid = ?::uuid `;
+  sqlQuery += " AND city.uid = ?::uuid ";
   params.add(cityUid);
 } else if (stateUid) {
-  sqlQuery += ` AND state.uid = ?::uuid `;
+  sqlQuery += " AND state.uid = ?::uuid ";
   params.add(stateUid);
 } else if (countryUid) {
-  sqlQuery += ` AND country.uid = ?::uuid `;
+  sqlQuery += " AND country.uid = ?::uuid ";
   params.add(countryUid);
 }
 

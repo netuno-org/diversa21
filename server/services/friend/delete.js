@@ -39,7 +39,7 @@ const acceptedNotificationTypeId = notifications.getNotificationTypeId(notificat
 const dbNotification = _db.queryFirst(`
     SELECT id 
     FROM notification
-    WHERE type_id = ?::int OR type_id = ?::int
+    WHERE (type_id = ?::int OR type_id = ?::int)
     AND (
       (originator_id = ?::int AND recipient_id = ?::int)
       OR (originator_id = ?::int AND recipient_id = ?::int)
@@ -52,6 +52,36 @@ const dbNotification = _db.queryFirst(`
 if (dbNotification) {
   _db.delete("notification", dbNotification.getInt("id"));
 }
+
+const totalUnread = notifications.getUnreadTotal(dbFriend);
+
+people.wsSendAsService(
+  dbFriend,
+  _val.map()
+    .set("service", "notification/new")
+    .set("content", _val.map())
+);
+
+people.wsSendService(
+  dbFriend,
+  _val.map()
+    .set("service", "notification/unread-count")
+    .set("content", _val.map().set("total", totalUnread))
+);
+
+people.wsSendAsService(
+  loggedUser,
+  _val.map()
+    .set("service", "notification/new")
+    .set("content", _val.map())
+);
+
+people.wsSendService(
+  loggedUser,
+  _val.map()
+    .set("service", "notification/unread-count")
+    .set("content", _val.map().set("total", totalUnread))
+);
 
 _out.json(
   _val.map()

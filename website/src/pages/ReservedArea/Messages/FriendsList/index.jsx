@@ -5,7 +5,7 @@ import _ws from "@netuno/ws-client";
 import useWS from "../../../../common/useWS.js";
 import globalNotification from "../../../../common/globalNotification.js";
 
-import FriendItem from "./FriendItem";
+import FriendItem from "../../../../components/FriendItem/index.jsx";
 
 import "./index.less";
 
@@ -141,7 +141,7 @@ function FriendsList({ onFriendSelected, friend }) {
   }, [ws.data]);
 
   const handleSearch = (value) => {
-    if (value.trim() || value === '') {
+    if (value.trim() || value === "") {
       setLoading(true)
       _ws.sendService({
         service: "friend/list",
